@@ -128,6 +128,13 @@ def page(client, headers, document_id, number=1):
 def test_full_journey_with_the_real_worker(client, worker_process):
     worker, log_path = worker_process
     headers = sign_up(client, "end-to-end@example.com")
+    # New accounts read English only; this user also picks German and Polish in Settings.
+    chosen = client.put(
+        f"{API}/ocr/models",
+        json={"enabled": ["tesseract"], "languages": ["eng", "deu", "pol"]},
+        headers=headers,
+    )
+    assert chosen.status_code == 200, chosen.text
 
     documents, locations = {}, []
     for name in FILES:

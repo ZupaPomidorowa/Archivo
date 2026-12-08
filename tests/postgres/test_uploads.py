@@ -682,11 +682,12 @@ def test_an_upload_can_override_models_languages_and_preprocessing(
                 ProcessingJob.ocr_languages,
             ).order_by(ProcessingJob.created_at)
         ).all()
+    # Uploads that name no language use the account's languages: English only by default.
     assert [tuple(row) for row in rows] == [
-        ([], [], True, []),
+        ([], [], True, ["eng"]),
         (["trocr"], ["or_gemini_flash"], False, ["deu"]),
-        (["llm_only"], ["or_claude_haiku"], True, []),
-        ([], [], True, []),
+        (["llm_only"], ["or_claude_haiku"], True, ["eng"]),
+        ([], [], True, ["eng"]),
     ]
 
 
