@@ -1,0 +1,43 @@
+%%{init: {"theme": "base", "themeVariables": {"fontSize": "20px", "lineColor": "#475569"}, "flowchart": {"nodeSpacing": 40, "rankSpacing": 80, "curve": "basis", "padding": 20}}}%%
+flowchart LR
+    Browser["<b>Browser</b><br/>JavaScript frontend"]
+
+    subgraph API["API process"]
+        direction TB
+        Routes["<b>Routers</b><br/>HTTP and access checks"]
+        Services["<b>Services</b><br/>Rules and transactions"]
+        Repos["<b>Repositories</b><br/>Workspace-scoped queries"]
+        Routes --> Services --> Repos
+    end
+
+    DB[("<b>PostgreSQL</b><br/>Documents · text · jobs")]
+    Files[("<b>Document volume</b><br/>Originals · PDFs")]
+    LLM["<b>LLM providers</b> (optional)<br/>OpenRouter · Anthropic<br/>OpenAI-compatible"]
+
+    subgraph Worker["Worker process"]
+        direction TB
+        Runner["<b>Job runner</b><br/>Claims and recovers jobs"]
+        OCR["<b>OCR pipeline</b><br/>Tesseract · TrOCR<br/>docTR · EasyOCR"]
+        Runner --> OCR
+    end
+
+    Browser --> API
+    API --> DB
+    API --> Files
+    API -.-> LLM
+    DB <--> Worker
+    Files <--> Worker
+    LLM <-.-> Worker
+
+    classDef client fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e,stroke-width:2px
+    classDef api fill:#eef2ff,stroke:#6366f1,color:#312e81,stroke-width:2px
+    classDef worker fill:#ecfdf5,stroke:#059669,color:#064e3b,stroke-width:2px
+    classDef data fill:#fff7ed,stroke:#ea580c,color:#7c2d12,stroke-width:2px
+    classDef external fill:#f5f3ff,stroke:#8b5cf6,color:#4c1d95,stroke-width:2px
+    class Browser client
+    class Routes,Services,Repos api
+    class Runner,OCR worker
+    class DB,Files data
+    class LLM external
+    style API fill:#f8faff,stroke:#a5b4fc,stroke-width:2px
+    style Worker fill:#f7fdfa,stroke:#6ee7b7,stroke-width:2px

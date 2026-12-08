@@ -1,0 +1,15 @@
+.git
+.venv
+.env
+.env.*
+!.env.example
+data
+uimocks
+tests
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
+temp
+demo-files
+TODO.txt

@@ -1,0 +1,36 @@
+{
+  "case": "metadata_german",
+  "model": "gemma4:e2b",
+  "recorded_at": "2026-11-29",
+  "request_fingerprint": "9b525bd7b10b9fed",
+  "input": {
+    "kind": "metadata",
+    "text": "Sehr geehrte Damen und Herren, wir bedanken uns für Ihre Bestellung. Die Rechnung für die Reparatur der Heizung ist diesem Schreiben beigefügt. Bitte überweisen Sie den Betrag innerhalb von dreißig Tagen. Für Rückfragen stehen wir Ihnen gerne zur Verfügung."
+  },
+  "response": {
+    "id": "chatcmpl-978",
+    "object": "chat.completion",
+    "created": 1795984281,
+    "model": "gemma4:e2b",
+    "system_fingerprint": "fp_ollama",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"title\": \"Rechnung für Heizungsreparatur\",\n  \"summary\": \"This document is an invoice for the repair of a heating system. It requests payment within thirty days.\",\n  \"document_type\": \"Invoice\",\n  \"tags\": [\n    \"Repair\",\n    \"Heating\",\n    \"Payment\"\n  ],\n  \"dates\": [\n    \"null\"\n  ],\n  \"amounts\": [\n    \n  ],\n  \"senders\": [\n    \"null\"\n  ]\n}",
+          "reasoning": "Thinking Process:\n\n1.  **Analyze the Request:** The goal is to generate metadata for a provided document based on a specific set of rules and predefined fields.\n\n2.  **Analyze the Document:**\n    *   Content: \"Sehr geehrte Damen und Herren, wir bedanken uns für Ihre Bestellung. Die Rechnung für die Reparatur der Heizung ist diesem Schreiben beigefügt. Bitte überweisen Sie den Betrag innerhalb von dreißig Tagen. Für Rückfragen stehen wir Ihnen gerne zur Verfügung.\" (Translation: Dear Sir/Madam, we thank you for your order. The invoice for the heating repair is attached to this letter. Please transfer the amount within thirty days. We are happy to assist you with any questions.)\n    *   Language: German.\n    *   Type of Document: It explicitly mentions an \"Rechnung\" (Invoice) and discusses payment for a repair.\n\n3.  **Apply Metadata Fields:**\n\n    *   **title:** Needs a short descriptive title. It's an invoice/repair bill.\n    *   **summary:** Needs 1-3 sentences summarizing the content.\n    *   **document_type:** Fits 'Invoice'. (Existing list: Invoice).\n    *   **tags:** Relevant tags: Repair, Heating, Payment. Existing tags: Utilities, Taxes.\n    *   **dates:** No specific dates (date of issue or transaction) are visible. Null.\n    *   **amounts:** No monetary amounts are visible. Null.\n    *   **senders:** No specific sender/organization is named, only a general salutation. Null.\n\n4.  **Draft Metadata (Iterative Refinement):**\n\n    *   *title:* Needs to reflect a repair invoice.\n    *   *summary:* Should mention the repair invoice and payment terms.\n\n5.  **Final Output Generation:** (Ensuring adherence to constraints like formatting and null values)."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 391,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens": 524,
+      "total_tokens": 915
+    }
+  }
+}

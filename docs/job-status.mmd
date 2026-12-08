@@ -1,0 +1,18 @@
+%%{init: {"theme": "base", "themeVariables": {"fontSize": "20px", "lineColor": "#475569", "primaryColor": "#eef2ff", "primaryBorderColor": "#6366f1", "primaryTextColor": "#312e81"}}}%%
+stateDiagram-v2
+    direction TB
+    [*] --> queued: upload
+    queued --> processing: worker claims the job
+    processing --> completed: text saved
+    processing --> failed: OCR error or timeout
+    queued --> failed: queue refused the job
+    processing --> queued: shutdown, trash or expired lease
+    failed --> queued: submit again if the queue was down
+    completed --> [*]
+
+    classDef active fill:#ecfdf5,stroke:#059669,color:#064e3b
+    classDef done fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
+    classDef bad fill:#fef2f2,stroke:#dc2626,color:#7f1d1d
+    class processing active
+    class completed done
+    class failed bad

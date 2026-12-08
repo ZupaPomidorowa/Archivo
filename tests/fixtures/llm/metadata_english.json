@@ -1,0 +1,36 @@
+{
+  "case": "metadata_english",
+  "model": "gemma4:e2b",
+  "recorded_at": "2026-11-29",
+  "request_fingerprint": "d567f39f05189adb",
+  "input": {
+    "kind": "metadata",
+    "text": "The invoice for the repair of the heating system is attached to this letter. Please pay the amount within thirty days. If you have any questions, you can contact our office at any time. Thank you for your order and we look forward to working with you again."
+  },
+  "response": {
+    "id": "chatcmpl-693",
+    "object": "chat.completion",
+    "created": 1795984278,
+    "model": "gemma4:e2b",
+    "system_fingerprint": "fp_ollama",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"title\": \"Invoice for heating system repair\",\n  \"summary\": \"This letter accompanies an invoice for the repair of the heating system. Payment is requested within thirty days. Contact information is provided for any questions.\",\n  \"document_type\": \"Invoice\",\n  \"tags\": [\n    \"Repair\",\n    \"Heating\",\n    \"Utilities\",\n    \"Invoice\"\n  ],\n  \"dates\": [\n    \"null\"\n  ],\n  \"amounts\": [\n    \n  ],\n  \"senders\": [\n    \"null\"\n  ]\n}",
+          "reasoning": "Thinking Process:\n\n1.  **Analyze the Request:** The goal is to generate metadata (title, summary, document_type, tags, dates, amounts, senders) for the provided document text based on a strict set of rules.\n\n2.  **Analyze the Document Text:**\n    The text is: \"The invoice for the repair of the heating system is attached to this letter. Please pay the amount within thirty days. If you have any questions, you can contact our office at any time. Thank you for your order and we look forward to working with you again.\"\n\n3.  **Evaluate Metadata Fields:**\n\n    *   **title:** Needs a short descriptive title (<= 80 chars). The document mentions an invoice for heating system repair.\n    *   **summary:** Needs 1-3 sentences summarizing the content.\n    *   **document_type:** Existing types: Invoice. This document explicitly mentions an invoice.\n    *   **tags:** Existing tags: Utilities, Taxes.\n    *   **dates:** No specific dates (like issue date, payment due date) are visible.\n    *   **amounts:** No monetary amounts are visible.\n    *   **senders:** No specific sender information is visible.\n\n4.  **Draft Metadata Suggestions:**\n\n    *   *title:* Needs to describe the invoice/repair.\n    *   *summary:* Focus on the attachment/payment instruction.\n    *   *document_type:* Invoice.\n    *   *tags:* Could use 'Repair', 'Heating'.\n    *   *dates:* null.\n    *   *amounts:* null.\n    *   *senders:* null.\n\n5.  **Final Review against Constraints:**\n    *   Title is descriptive.\n    *   Summary is 1-3 sentences.\n    *   Document type uses existing types (Invoice).\n    *   Tags are short and relevant.\n    *   Dates/Amounts/Senders are null where not found.\n\n6.  **Construct Output.**"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 387,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens": 561,
+      "total_tokens": 948
+    }
+  }
+}

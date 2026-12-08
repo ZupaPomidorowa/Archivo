@@ -1,0 +1,23 @@
+%%{init: {"theme": "base", "themeVariables": {"fontSize": "20px", "lineColor": "#475569"}, "flowchart": {"nodeSpacing": 35, "rankSpacing": 50, "curve": "basis", "padding": 18}}}%%
+flowchart TB
+    Caller["<b>Chat API or metadata</b>"]
+    Log["<b>UsageLoggingLLM</b><br/>logs the call"]
+    Cache["<b>CachingLLM</b><br/>checks stored answers"]
+    Price["<b>PricingLLM</b><br/>calculates cost"]
+    Retry["<b>RetryingLLM</b><br/>retries transient failures"]
+    Timeout["<b>TimeoutLLM</b><br/>limits each attempt"]
+    Provider["<b>Concrete LLM provider</b>"]
+    Hit["<b>Cached answer</b><br/>no new tokens"]
+
+    Caller --> Log --> Cache
+    Cache -->|miss| Price --> Retry --> Timeout --> Provider
+    Cache -->|hit| Hit
+
+    classDef app fill:#eef2ff,stroke:#6366f1,color:#312e81,stroke-width:2px
+    classDef wrap fill:#ecfdf5,stroke:#059669,color:#064e3b,stroke-width:2px
+    classDef ext fill:#f5f3ff,stroke:#8b5cf6,color:#4c1d95,stroke-width:2px
+    classDef ok fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e,stroke-width:2px
+    class Caller app
+    class Log,Cache,Price,Retry,Timeout wrap
+    class Provider ext
+    class Hit ok

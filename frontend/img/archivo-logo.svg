@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="222" viewBox="3.5 3 25 22.2" fill="#FFFFFF" stroke="#4B5B1C" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="Archivo logo">
+  <title>Archivo logo</title>
+  <rect x="6" y="5.3" width="15" height="14" rx="1.6"/>
+  <rect x="7.4" y="6.5" width="15.4" height="13" rx="1.6"/>
+  <rect x="8.8" y="7.7" width="15.6" height="12" rx="1.6"/>
+  <path d="M11.4 10.5 H14.8 M11.4 12.4 H14.8" fill="none"/>
+  <path fill="#4B5B1C" d="M5.6 15 Q5.6 13.2 7.4 13.2 H16.4 Q17.2 13.2 17.7 12.6 L18.6 11.4 Q19.1 10.6 20 10.6 H24.6 Q26.4 10.6 26.4 12.4 V21.6 Q26.4 23.4 24.6 23.4 H7.4 Q5.6 23.4 5.6 21.6 Z"/>
+</svg>

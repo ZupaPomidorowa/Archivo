@@ -1,0 +1,36 @@
+{
+  "case": "metadata_polish",
+  "model": "gemma4:e2b",
+  "recorded_at": "2026-11-29",
+  "request_fingerprint": "46dca9c3f1f7bd80",
+  "input": {
+    "kind": "metadata",
+    "text": "Szanowni Państwo, dziękujemy za złożenie zamówienia. Faktura za naprawę ogrzewania jest załączona do tego pisma. Prosimy o zapłatę kwoty w ciągu trzydziestu dni. W razie pytań nasze biuro jest do dyspozycji przez cały tydzień i chętnie pomoże."
+  },
+  "response": {
+    "id": "chatcmpl-36",
+    "object": "chat.completion",
+    "created": 1795984285,
+    "model": "gemma4:e2b",
+    "system_fingerprint": "fp_ollama",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"title\": \"Faktura za naprawę ogrzewania\",\n  \"summary\": \"Thank you for your order. The invoice for the heating repair is attached to this letter. Payment is requested within thirty days.\",\n  \"document_type\": \"Invoice\",\n  \"tags\": [\n    \"Utilities\",\n    \"Repair\",\n    \"Heating\",\n    \"Payment\"\n  ],\n  \"dates\": [],\n  \"amounts\": [],\n  \"senders\": []\n}",
+          "reasoning": "Thinking Process:\n\n1.  **Analyze the Request:** The goal is to extract metadata (title, summary, document_type, tags, dates, amounts, senders) from the provided OCR text based on predefined rules.\n\n2.  **Analyze the Document Text:**\n    *   Text: \"Szanowni Państwo, dziękujemy za złożenie zamówienia. Faktura za naprawę ogrzewania jest załączona do tego pisma. Prosimy o zapłatę kwoty w ciągu trzydziestu dni. W razie pytań nasze biuro jest do dyspozycji przez cały tydzień i chętnie pomoże.\"\n    *   Language: Polish.\n    *   Content analysis: The text is a thank you note accompanying an invoice for heating repair, requesting payment within thirty days.\n\n3.  **Apply Metadata Extraction Rules:**\n\n    *   **title:** Needs a short descriptive title (max 80 chars).\n    *   **summary:** One to three sentences.\n    *   **document_type:** Use existing types (Invoice, Contract, Letter, Receipt, Payslip, Certificate, Statement).\n    *   **tags:** Max 5 tags. Use existing (Utilities, Taxes) if applicable, or add useful ones.\n    *   **dates:** Look for dates (YYYY-MM-DD).\n    *   **amounts:** Look for monetary amounts (with currency).\n    *   **senders:** Who issued the document?\n\n4.  **Draft Metadata:**\n\n    *   **title:** Mentions \"Faktura za naprawę ogrzewania\" (Invoice for heating repair).\n    *   **summary:** Thanking the customer for the order and attaching the invoice for heating repair, requesting payment within thirty days.\n    *   **document_type:** It explicitly mentions \"Faktura\" (Invoice). -> Invoice.\n    *   **tags:** Related to heating/repairs/invoices. Existing: Utilities, Taxes. New ideas: Repair, Heating.\n    *   **dates:** None explicitly visible in the snippet.\n    *   **amounts:** No monetary amounts are present in the snippet (only references to paying the amount).\n    *   **senders:** Not explicitly named, but implied to be the company sending the invoice.\n\n5.  **Final Review against Constraints:**\n    *   Title: Descriptive.\n    *   Summary: 1-3 sentences.\n    *   Type/Tags: Follow constraints.\n    *   Dates/Amounts/Senders: Null/Empty list if not found/invented.\n\n6.  **Construct Output.** (Self-Correction: Since this text *is* the body of a letter accompanying an invoice, I should treat it as such, but the core purpose is financial/invoicing.)"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 408,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens": 708,
+      "total_tokens": 1116
+    }
+  }
+}

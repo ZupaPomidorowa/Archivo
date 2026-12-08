@@ -1,0 +1,36 @@
+%%{init: {"theme": "base", "themeVariables": {"fontSize": "20px", "lineColor": "#475569"}, "flowchart": {"nodeSpacing": 30, "rankSpacing": 60, "curve": "basis", "padding": 20}}}%%
+flowchart TB
+    subgraph API["API process: upload"]
+        direction LR
+        Validate["<b>1 Validate</b><br/>File type, size, pages"]
+        Store["<b>2 Store</b><br/>Original file, document and<br/>job in one transaction"]
+        Queue["<b>3 Queue</b><br/>Job status: queued"]
+        Validate --> Store --> Queue
+    end
+
+    subgraph Worker["Worker process: OCR"]
+        direction LR
+        Claim["<b>4 Claim</b><br/>Take a lease on the job<br/>Status: processing"]
+        Prepare["<b>5 Prepare</b><br/>Preprocess pages, keep<br/>existing text layers"]
+        Read["<b>6 Read</b><br/>Plan for the OCR mode:<br/>Tesseract · local models · LLM"]
+        Save["<b>7 Save</b><br/>Page text, language,<br/>optional searchable PDF"]
+        Claim --> Prepare --> Read --> Save
+    end
+
+    Done["<b>Completed</b><br/>Search, view and chat in the web app<br/>Optional AI metadata suggestions"]
+    Failed["<b>Failed</b><br/>Error code shown to the user<br/>Can be reprocessed"]
+
+    API -->|"job waits in PostgreSQL"| Worker
+    Worker -->|success| Done
+    Worker -.->|"OCR error or timeout"| Failed
+
+    classDef api fill:#eef2ff,stroke:#6366f1,color:#312e81,stroke-width:2px
+    classDef worker fill:#ecfdf5,stroke:#059669,color:#064e3b,stroke-width:2px
+    classDef ok fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e,stroke-width:2px
+    classDef bad fill:#fef2f2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px
+    class Validate,Store,Queue api
+    class Claim,Prepare,Read,Save worker
+    class Done ok
+    class Failed bad
+    style API fill:#f8faff,stroke:#a5b4fc,stroke-width:2px
+    style Worker fill:#f7fdfa,stroke:#6ee7b7,stroke-width:2px

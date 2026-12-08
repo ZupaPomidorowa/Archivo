@@ -1,0 +1,19 @@
+%%{init: {"theme": "base", "themeVariables": {"fontSize": "20px", "lineColor": "#475569"}, "flowchart": {"nodeSpacing": 35, "rankSpacing": 50, "curve": "basis", "padding": 18}}}%%
+flowchart LR
+    Select["<b>plan_reading</b><br/>picks a planner by<br/>the job's OCR mode"]
+    Auto["<b>AutoPlanner</b><br/>auto · mix"]
+    Printed["<b>PrintedPlanner</b><br/>printed"]
+    Hand["<b>HandwrittenPlanner</b><br/>handwritten"]
+    Llm["<b>LlmPlanner</b><br/>llm"]
+    Plan["<b>ReadingPlan</b>"]
+    Proc["<b>OcrProcessor</b><br/>executes the plan"]
+
+    Select --> Auto & Printed & Hand & Llm
+    Auto & Printed & Hand & Llm --> Plan --> Proc
+
+    classDef app fill:#eef2ff,stroke:#6366f1,color:#312e81,stroke-width:2px
+    classDef strat fill:#ecfdf5,stroke:#059669,color:#064e3b,stroke-width:2px
+    classDef data fill:#fff7ed,stroke:#ea580c,color:#7c2d12,stroke-width:2px
+    class Select,Proc app
+    class Auto,Printed,Hand,Llm strat
+    class Plan data

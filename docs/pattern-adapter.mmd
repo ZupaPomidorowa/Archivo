@@ -1,0 +1,21 @@
+%%{init: {"theme": "base", "themeVariables": {"fontSize": "20px", "lineColor": "#475569"}, "flowchart": {"nodeSpacing": 35, "rankSpacing": 50, "curve": "basis", "padding": 18}}}%%
+flowchart TB
+    Chat["<b>ChatService</b>"]
+    AI["<b>ArchiveAI</b><br/>interface"]
+    Adapter["<b>LLMArchiveAI</b><br/>adapter"]
+    Provider["<b>LLMProvider</b><br/>interface"]
+    A["<b>AnthropicProvider</b>"]
+    O["<b>OpenAICompatibleProvider</b>"]
+
+    Chat -->|calls| AI
+    AI -.->|implemented by| Adapter
+    Adapter -->|calls| Provider
+    Provider -.->|implemented by| A
+    Provider -.->|implemented by| O
+
+    classDef app fill:#eef2ff,stroke:#6366f1,color:#312e81,stroke-width:2px
+    classDef iface fill:#fff7ed,stroke:#ea580c,color:#7c2d12,stroke-width:2px
+    classDef impl fill:#ecfdf5,stroke:#059669,color:#064e3b,stroke-width:2px
+    class Chat app
+    class AI,Provider iface
+    class Adapter,A,O impl

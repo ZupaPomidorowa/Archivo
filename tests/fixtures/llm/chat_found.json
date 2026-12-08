@@ -1,0 +1,36 @@
+{
+  "case": "chat_found",
+  "model": "gemma4:e2b",
+  "recorded_at": "2026-11-29",
+  "request_fingerprint": "b7e9d222ced5c927",
+  "input": {
+    "kind": "chat",
+    "question": "Within how many days must the heating invoice be paid?"
+  },
+  "response": {
+    "id": "chatcmpl-707",
+    "object": "chat.completion",
+    "created": 1795984288,
+    "model": "gemma4:e2b",
+    "system_fingerprint": "fp_ollama",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"answer\": \"The amount must be paid within thirty days.\",\n  \"found\": true,\n  \"citations\": [\n    {\n      \"source\": \"S1\",\n      \"quote\": \"Please pay the amount within thirty days.\"\n    },\n    {\n      \"source\": \"S2\",\n      \"quote\": \"Bitte überweisen Sie den Betrag innerhalb von dreißig Tagen.\"\n    }\n  ]\n}",
+          "reasoning": "1.  **Analyze the Request:** The user wants to know the payment deadline for the heating invoice, based *only* on the provided sources.\n\n2.  **Scan Sources for Keywords:** I need to look for terms related to \"pay,\" \"invoice,\" \"heating,\" and \"days\" or \"time period.\"\n\n    *   **Source S1 (Heating repair invoice, page 1):** \"The invoice for the repair of the heating system is attached to this letter. Please pay the amount within thirty days. If you have any questions, you can contact our office at any time. Thank you for your order and we look forward to working with you again.\"\n    *   **Source S2 (Rechnung Heizung, page 1):** \"Sehr geehrte Damen und Herren, wir bedanken uns für Ihre Bestellung. Die Rechnung für die Reparatur der Heizung ist diesem Schreiben beigefügt. Bitte überweisen Sie den Betrag innerhalb von dreißig Tagen. Für Rückfragen stehen wir Ihnen gerne zur Verfügung.\"\n\n3.  **Extract the Answer:**\n\n    *   S1 states: \"Please pay the amount within thirty days.\"\n    *   S2 states: \"Bitte überweisen Sie den Betrag innerhalb von dreißig Tagen.\" (Please transfer the amount within thirty days.)\n\n4.  **Formulate the Response (adhering to constraints):** The payment must be made within thirty days, according to both sources.\n\n5.  **Add Citations:** I must cite the sources used.\n\n    *   S1 quote: \"Please pay the amount within thirty days.\"\n    *   S2 quote: \"Bitte überweisen Sie den Betrag innerhalb von dreißig Tagen.\"\n\n6.  **Final Review:** Does the answer directly address the question using only the provided text? Yes. (The answer is consistently \"thirty days\".)"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 375,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens": 498,
+      "total_tokens": 873
+    }
+  }
+}

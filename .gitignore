@@ -1,0 +1,21 @@
+# Local configuration and secrets; only the example file is committed.
+.env
+.env.*
+!.env.example
+
+# Private document storage and the development mail sink (OCR_STORAGE_PATH, OCR_MAIL_SINK_PATH).
+data/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Tool caches and reports
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+demo-files/
+.vscode

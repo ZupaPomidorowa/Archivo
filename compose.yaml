@@ -1,0 +1,101 @@
+# Self-hosted stack: PostgreSQL, a one-shot migration, the API/web app, and the OCR worker.
+#   cp .env.example .env    # then set OCR_SESSION_SECRET (and production settings)
+#   docker compose up -d --build
+#   open http://127.0.0.1:8000
+# Without .env: real OCR by the worker, and the labelled development fake for AI (no API key).
+name: ocr-archive
+
+x-app: &app
+  build:
+    context: .
+    target: api
+  image: ocr-archive-api:latest
+  # Lets containers reach services on the host, such as a local Ollama.
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  env_file:
+    - path: .env
+      required: false
+  environment: &app-env
+    # The database is only reachable inside the compose network.
+    OCR_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-ocr}:${POSTGRES_PASSWORD:-ocr}@db:5432/${POSTGRES_DB:-ocr_archive}
+    OCR_STORAGE_PATH: /data/documents
+    OCR_MAIL_SINK_PATH: /data/mail
+    # Real OCR by the worker service below. AI defaults to the labelled development fake
+    # ("DEVELOPMENT FAKE" in every answer); set OCR_AI_BACKEND and OCR_LLM_* for a real model
+    # (production rejects the fake).
+    # Fixed, not read from .env: this stack always includes the worker, and .env files copied
+    # from .env.example say "unavailable" (uploads would be stored but never processed).
+    OCR_PROCESSING_BACKEND: worker
+    OCR_AI_BACKEND: ${OCR_AI_BACKEND:-development_fake}
+    # Expired trash is purged by the worker (OCR_WORKER_MAINTENANCE_INTERVAL_SECONDS).
+    OCR_TRASH_PURGE_INTERVAL_SECONDS: ${OCR_TRASH_PURGE_INTERVAL_SECONDS:-0}
+    # Neural models the worker image installs (Settings → OCR & languages lists them). Set to
+    # ["tesseract"] if you build the worker with INSTALL_NEURAL_MODELS=0.
+    OCR_INSTALLED_MODELS: ${OCR_INSTALLED_MODELS:-["tesseract","trocr","doctr","easyocr"]}
+    OCR_SUPPORTED_OCR_LANGUAGES: ${OCR_SUPPORTED_OCR_LANGUAGES:-["eng","deu","pol","fra","spa","ita","por","nld","ces","slk","slv","hrv","srp","ron","bul","hun","ukr","rus","tur","ell","swe","nor","dan","fin","est","lav","lit","cat"]}
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ocr}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ocr}
+      POSTGRES_DB: ${POSTGRES_DB:-ocr_archive}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    <<: *app
+    volumes:
+      - documents:/data
+    ports:
+      # Loopback only: put an HTTPS reverse proxy in front on a VPS.
+      - "127.0.0.1:${OCR_HTTP_PORT:-8000}:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  # Student B's OCR worker: same database and the same `documents` volume,
+  # so it reads the API's originals and stores searchable PDFs for it. No published ports.
+  worker:
+    <<: *app
+    build:
+      context: .
+      target: worker
+    image: ocr-archive-worker:latest
+    environment:
+      <<: *app-env
+      OCR_WORKER_CONCURRENCY: ${OCR_WORKER_CONCURRENCY:-2}
+      OCR_WORKER_MAINTENANCE_INTERVAL_SECONDS: ${OCR_WORKER_MAINTENANCE_INTERVAL_SECONDS:-3600}
+    volumes:
+      - documents:/data
+      - models:/models
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    # In-flight jobs get OCR_WORKER_SHUTDOWN_GRACE_SECONDS (30) before being released.
+    stop_grace_period: 45s
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  documents:
+  # Downloaded neural model weights (TrOCR is about 1.3 GB), so restarts keep them.
+  models:

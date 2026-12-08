@@ -1,0 +1,36 @@
+{
+  "case": "chat_not_found",
+  "model": "gemma4:e2b",
+  "recorded_at": "2026-11-29",
+  "request_fingerprint": "1568e045e1d9af63",
+  "input": {
+    "kind": "chat",
+    "question": "What is my car insurance number?"
+  },
+  "response": {
+    "id": "chatcmpl-133",
+    "object": "chat.completion",
+    "created": 1795984290,
+    "model": "gemma4:e2b",
+    "system_fingerprint": "fp_ollama",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\"answer\": \"found\", \"found\": false, \"citations\": []}",
+          "reasoning": "Thinking Process:\n\n1.  **Analyze the Request:** The user is asking for \"my car insurance number.\"\n2.  **Scan Sources:** I need to check if the provided documents (S1 and S2) contain information about a car insurance number.\n3.  **Examine Source S1 (Heating repair invoice):**\n    *   Content: \"The invoice for the repair of the heating system is attached to this letter. Please pay the amount within thirty days. If you have any questions, you can contact our office at any time. Thank you for your order and we look forward to working with you again.\"\n    *   Relevance: No mention of car insurance or insurance numbers.\n4.  **Examine Source S2 (Rechnung Heizung):**\n    *   Content: \"Sehr geehrte Damen und Herren, wir bedanken uns für Ihre Bestellung. Die Rechnung für die Reparatur der Heizung ist diesem Schreiben beigefügt. Bitte überweisen Sie den Betrag innerhalb von dreißig Tagen. Für Rückfragen stehen wir Ihnen gerne zur Verfügung.\" (Translation check: Dear Sir or Madam, we thank you for your order. The invoice for the heating repair is attached to this letter. Please transfer the amount within thirty days. We are happy to assist you with any questions.)\n    *   Relevance: No mention of car insurance or insurance numbers.\n5.  **Determine the Answer:** The documents do not contain information about a car insurance number.\n6.  **Formulate the Response (Adhering to Rules):** State that the information is not present, citing \"found\" as false."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 371,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens": 364,
+      "total_tokens": 735
+    }
+  }
+}

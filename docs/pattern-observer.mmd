@@ -1,0 +1,8 @@
+%%{init: {"theme": "base", "themeVariables": {"fontSize": "20px", "lineColor": "#475569", "actorBkg": "#eef2ff", "actorBorder": "#6366f1", "actorTextColor": "#312e81", "signalColor": "#475569", "signalTextColor": "#1e293b"}, "sequence": {"mirrorActors": false, "messageMargin": 40, "actorMargin": 120}}}%%
+sequenceDiagram
+    participant View as Frontend view
+    participant Queue as UploadQueue
+    View->>Queue: subscribe(listener)
+    Queue-->>View: unsubscribe function
+    Queue->>View: listener(items, item) on each upload change
+    View->>Queue: unsubscribe() when the view closes

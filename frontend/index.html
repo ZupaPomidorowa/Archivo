@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="same-origin">
+    <title>Folio</title>
+    <link rel="icon" href="/static/img/archivo-logo.svg" type="image/svg+xml">
+    <link rel="preload" href="/static/fonts/dm-sans-400-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/static/fonts/eb-garamond-400-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/static/fonts/fonts.css">
+    <link rel="stylesheet" href="/static/styles.css">
+    <script type="module" src="/static/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" id="site-header" hidden></header>
+    <main id="main" tabindex="-1">
+      <p class="boot muted">Loading Folio…</p>
+      <noscript><p class="boot">Folio needs JavaScript to run.</p></noscript>
+    </main>
+    <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+  </body>
+</html>
