@@ -1,4 +1,5 @@
 import { ApiError, api, fetchBlob } from "../api.js";
+import { openDialog } from "../dialog.js";
 import { append, h, replace } from "../dom.js";
 import { documentTitle, percent } from "../format.js";
 import { icon } from "../icons.js";
@@ -61,6 +62,7 @@ export function renderViewer({ main, signal, params, query, navigate }) {
     previewUrl: null,
     preview: null,
     requested: 0,
+    showOcr: false, // Show the OCR text instead of the user's correction (read-only).
   };
 
   const root = h("div", { class: "viewer" }, h("p", { class: "muted viewer-loading" }, "Loading document…"));
@@ -327,18 +329,55 @@ export function renderViewer({ main, signal, params, query, navigate }) {
       textMeta.hidden = true;
     }
     const corrected = page.corrected_text !== null && page.corrected_text !== undefined;
-    const text = page.effective_text;
+    const showOcr = corrected && state.showOcr;
+    const text = showOcr ? page.ocr_text : page.effective_text;
     replace(
       textBody,
       h(
         "div",
         { class: "text-tools" },
         h("button", { type: "button", class: "btn btn-outline btn-sm", onClick: () => editText(page) }, "Correct text"),
+        corrected
+          ? h(
+              "button",
+              {
+                type: "button",
+                class: "link-button",
+                "aria-pressed": String(showOcr),
+                onClick: () => {
+                  state.showOcr = !state.showOcr;
+                  drawText(page);
+                },
+              },
+              showOcr ? "Show your correction" : "Compare with OCR text",
+            )
+          : null,
+        corrected ? h("button", { type: "button", class: "link-button", onClick: () => restoreOcrText(page) }, "Restore OCR text") : null,
       ),
+      showOcr ? h("p", { class: "text-note" }, "Showing the original OCR text (read-only).") : null,
       text.trim()
         ? h("div", { class: "page-text", tabindex: "0", "aria-label": `Text of page ${page.page_number}` }, text)
-        : h("p", { class: "muted text-empty" }, corrected ? "You saved this page as empty." : "No text was found on this page."),
+        : h("p", { class: "muted text-empty" }, corrected && !showOcr ? "You saved this page as empty." : "No text was found on this page."),
     );
+  }
+
+  // Removes only the user's correction; the OCR text itself is never changed.
+  async function restoreOcrText(page) {
+    const confirmed = await openDialog({
+      title: "Restore OCR text?",
+      body: [
+        h(
+          "p",
+          {},
+          `Your correction of page ${page.page_number} will be removed, and the page shows its OCR text again (also in search and Ask). This can't be undone.`,
+        ),
+      ],
+      confirmLabel: "Restore OCR text",
+      danger: true,
+    });
+    if (!confirmed) return;
+    state.showOcr = false;
+    await saveCorrection(page, null);
   }
 
   function editText(page) {
