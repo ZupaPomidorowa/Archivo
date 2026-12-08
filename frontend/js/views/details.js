@@ -1,7 +1,7 @@
 import { ApiError, api } from "../api.js";
 import * as catalog from "../catalog.js";
 import { field, h, replace } from "../dom.js";
-import { languageName, percent } from "../format.js";
+import { formatDate, languageName, percent } from "../format.js";
 import { toast } from "../toast.js";
 
 const OCR_MODEL_NAMES = {
@@ -19,7 +19,52 @@ const OCR_MODEL_NAMES = {
   vision_llm: "Configured vision model",
 };
 
-/** Details tab: the confirmed values of a document, edited in a form. */
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const AMOUNT = /^(-?\d+(?:[.,]\d{1,4})?)(?:\s+([A-Za-z]{3}))?$/;
+
+function lines(value) {
+  return value
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+function amountText(amount) {
+  return amount.currency ? `${amount.value} ${amount.currency}` : String(amount.value);
+}
+
+/** Parse the metadata textareas; returns { metadata } or { error, field }. */
+function parseMetadata(senders, dates, amounts) {
+  const parsedDates = lines(dates);
+  const badDate = parsedDates.find((value) => !DATE.test(value) || Number.isNaN(Date.parse(value)));
+  if (badDate) return { error: `“${badDate}” is not a date. Use YYYY-MM-DD, one per line.`, field: "dates" };
+  const parsedAmounts = [];
+  for (const line of lines(amounts)) {
+    const match = AMOUNT.exec(line);
+    if (!match) return { error: `“${line}” is not an amount. Use e.g. 1842.00 PLN, one per line.`, field: "amounts" };
+    parsedAmounts.push({ value: match[1].replace(",", "."), currency: match[2] ? match[2].toUpperCase() : null });
+  }
+  return { metadata: { senders: lines(senders), dates: parsedDates, amounts: parsedAmounts } };
+}
+
+// Compare by value; key order and number formatting differ between the API and the form.
+function canonical(metadata) {
+  const value = metadata || {};
+  return JSON.stringify([
+    [...(value.senders || [])],
+    [...(value.dates || [])],
+    (value.amounts || []).map((amount) => [Number(amount.value), amount.currency || null]),
+  ]);
+}
+
+function sameMetadata(a, b) {
+  return canonical(a) === canonical(b);
+}
+
+/**
+ * Details tab: confirmed values are edited in a form; AI suggestions are listed separately and
+ * applied only by an explicit "Accept" (never automatically, never over manual edits).
+ */
 export function detailsPanel({ doc: initial, signal, onSaved }) {
   let doc = initial;
   let folders = [];
@@ -34,16 +79,25 @@ export function detailsPanel({ doc: initial, signal, onSaved }) {
   const tagChips = h("div", { class: "chip-row tag-editor", "aria-label": "Assigned tags" });
   const tagInput = h("input", { type: "text", maxlength: 100, list: "detail-tag-options", placeholder: "Add a tag", "aria-label": "Add a tag" });
   const tagOptions = h("datalist", { id: "detail-tag-options" });
+  const senders = field({ id: "detail-senders", label: "Senders (one per line)", input: h("textarea", { rows: 2 }) });
+  const dates = field({ id: "detail-dates", label: "Dates (YYYY-MM-DD, one per line)", input: h("textarea", { rows: 2 }) });
+  const amounts = field({ id: "detail-amounts", label: "Amounts (e.g. 1842.00 PLN, one per line)", input: h("textarea", { rows: 2 }) });
   const save = h("button", { type: "submit", class: "btn btn-primary" }, "Save details");
   const formError = h("p", { class: "form-error", role: "alert", hidden: true });
+  const suggestionsBox = h("section", { class: "suggestions", "aria-labelledby": "suggestions-heading" });
 
   function fill() {
     title.input.value = doc.title || "";
     documentDate.input.value = doc.document_date || "";
     documentType.input.value = doc.document_type || "";
+    const metadata = doc.metadata || {};
+    senders.input.value = (metadata.senders || []).join("\n");
+    dates.input.value = (metadata.dates || []).join("\n");
+    amounts.input.value = (metadata.amounts || []).map(amountText).join("\n");
     tagIds = [...doc.tag_ids];
     drawFolders();
     drawTags();
+    drawSuggestions();
   }
 
   function drawFolders() {
@@ -111,7 +165,12 @@ export function detailsPanel({ doc: initial, signal, onSaved }) {
   async function submit(event) {
     event.preventDefault();
     formError.hidden = true;
-    title.setError("");
+    for (const item of [dates, amounts, title]) item.setError("");
+    const parsed = parseMetadata(senders.input.value, dates.input.value, amounts.input.value);
+    if (parsed.error) {
+      (parsed.field === "dates" ? dates : amounts).setError(parsed.error);
+      return;
+    }
     const changes = {};
     const nextTitle = title.input.value.trim() || null;
     if (nextTitle !== (doc.title || null)) changes.title = nextTitle;
@@ -122,6 +181,9 @@ export function detailsPanel({ doc: initial, signal, onSaved }) {
     const nextFolder = folder.input.value || null;
     if (nextFolder !== (doc.folder_id || null)) changes.folder_id = nextFolder;
     if ([...tagIds].sort().join() !== [...doc.tag_ids].sort().join()) changes.tag_ids = tagIds;
+    const empty = !parsed.metadata.senders.length && !parsed.metadata.dates.length && !parsed.metadata.amounts.length;
+    const nextMetadata = empty && !doc.metadata ? null : parsed.metadata;
+    if (!sameMetadata(nextMetadata, doc.metadata)) changes.metadata = nextMetadata;
     if (!Object.keys(changes).length) {
       toast("Nothing changed.");
       return;
@@ -133,7 +195,7 @@ export function detailsPanel({ doc: initial, signal, onSaved }) {
       if (error instanceof ApiError && error.status === 422 && error.details.length) {
         formError.textContent = error.code === "validation_error" && error.message.includes("folder or tag")
           ? "A selected folder or tag was deleted meanwhile. Reload and try again."
-          : "Some values are not valid. Check the values and try again.";
+          : "Some values are not valid. Check the dates and amounts.";
       } else {
         formError.textContent = error.friendly || "Couldn't save the details.";
       }
@@ -141,6 +203,107 @@ export function detailsPanel({ doc: initial, signal, onSaved }) {
     } finally {
       save.disabled = false;
     }
+  }
+
+  // Suggestions -------------------------------------------------------------------------------
+  function suggestionRow(label, value, applied, accept) {
+    return h(
+      "div",
+      { class: "suggestion-row" },
+      h("span", { class: "suggestion-label" }, label),
+      h("span", { class: "suggestion-value" }, value),
+      applied
+        ? h("span", { class: "check suggestion-state" }, "✓ Applied")
+        : h(
+            "button",
+            {
+              type: "button",
+              class: "btn btn-soft btn-sm",
+              onClick: async (event) => {
+                const button = event.currentTarget;
+                button.disabled = true;
+                try {
+                  await accept();
+                } catch (error) {
+                  toast(error.friendly || "Couldn't apply the suggestion.", { tone: "error" });
+                  button.disabled = false;
+                }
+              },
+            },
+            "Accept",
+          ),
+    );
+  }
+
+  function drawSuggestions() {
+    const suggestions = doc.ai_suggestions;
+    if (!suggestions || !Object.keys(suggestions).length) {
+      replace(
+        suggestionsBox,
+        h("span", { class: "eyebrow", id: "suggestions-heading" }, "AI suggestions"),
+        h("p", { class: "muted" }, "None yet. Suggestions appear here after AI analysis; nothing is changed until you accept it."),
+      );
+      return;
+    }
+    const rows = [];
+    if (suggestions.title) {
+      rows.push(suggestionRow("Title", suggestions.title, doc.title === suggestions.title, () => patch({ title: suggestions.title }, "Title applied.")));
+    }
+    if (suggestions.document_type) {
+      rows.push(
+        suggestionRow("Type", suggestions.document_type, doc.document_type === suggestions.document_type, () =>
+          patch({ document_type: suggestions.document_type }, "Type applied."),
+        ),
+      );
+    }
+    const metadata = suggestions.metadata;
+    if (metadata && (metadata.dates?.length || metadata.amounts?.length || metadata.senders?.length)) {
+      const summary = [
+        ...(metadata.senders || []),
+        ...(metadata.dates || []).map((value) => formatDate(value)),
+        ...(metadata.amounts || []).map(amountText),
+      ].join(" · ");
+      const normalized = { dates: metadata.dates || [], amounts: metadata.amounts || [], senders: metadata.senders || [] };
+      rows.push(
+        suggestionRow("Fields", summary, sameMetadata(doc.metadata, normalized), () => patch({ metadata: normalized }, "Extracted fields applied.")),
+      );
+    }
+    const assigned = new Set(doc.tag_ids.map((id) => (catalog.nameOf(tags, id) || "").toLocaleLowerCase()));
+    const newTags = (suggestions.tags || []).filter((name) => !assigned.has(name.toLocaleLowerCase()));
+    replace(
+      suggestionsBox,
+      h("span", { class: "eyebrow", id: "suggestions-heading" }, "AI suggestions · review before accepting"),
+      suggestions.summary ? h("p", { class: "suggestion-summary" }, suggestions.summary) : null,
+      rows,
+      suggestions.tags?.length
+        ? h(
+            "div",
+            { class: "chip-row suggestion-tags" },
+            h("span", { class: "suggestion-label" }, "Tags"),
+            suggestions.tags.map((name) =>
+              newTags.includes(name)
+                ? h(
+                    "button",
+                    {
+                      type: "button",
+                      class: "chip chip-soft",
+                      onClick: async () => {
+                        try {
+                          const tag = await catalog.ensure("tags", name);
+                          tags = await catalog.tags();
+                          await patch({ tag_ids: [...new Set([...doc.tag_ids, tag.id])] }, `Tag “${name}” added.`);
+                        } catch (error) {
+                          toast(error.friendly || "Couldn't add the tag.", { tone: "error" });
+                        }
+                      },
+                    },
+                    `+ ${name}`,
+                  )
+                : h("span", { class: "chip chip-dark" }, `#${name}`),
+            ),
+          )
+        : null,
+    );
   }
 
   // Read-only OCR facts for the page being viewed (the viewer keeps them current).
@@ -167,6 +330,7 @@ export function detailsPanel({ doc: initial, signal, onSaved }) {
 
   root.append(
     ocrFacts,
+    suggestionsBox,
     h(
       "form",
       { class: "details-form", onSubmit: submit, novalidate: true },
@@ -175,6 +339,8 @@ export function detailsPanel({ doc: initial, signal, onSaved }) {
       h("div", { class: "field-pair" }, documentDate.element, documentType.element),
       folder.element,
       h("div", { class: "field" }, h("span", { class: "field-label" }, "Tags"), tagChips, h("div", { class: "tag-add" }, tagInput, tagOptions, h("button", { type: "button", class: "btn btn-outline btn-sm", onClick: addTag }, "Add"))),
+      senders.element,
+      h("div", { class: "field-pair" }, dates.element, amounts.element),
       formError,
       save,
     ),

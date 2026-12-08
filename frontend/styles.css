@@ -1903,6 +1903,51 @@ mark {
   font-size: 15px;
 }
 
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 22px;
+  padding: 22px 28px;
+  border-block: 1px solid var(--line-soft);
+  background: var(--sage-tint);
+}
+
+.suggestions p {
+  margin: 0;
+}
+
+.suggestion-summary {
+  font-family: var(--serif);
+  font-size: 21px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.suggestion-row {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.suggestion-label {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted-strong);
+}
+
+.suggestion-value {
+  overflow-wrap: anywhere;
+}
+
+.suggestion-tags {
+  justify-content: flex-start;
+}
+
 .details-form {
   display: flex;
   flex-direction: column;
@@ -2751,6 +2796,7 @@ button.crumb-pill:hover {
   .text-tools,
   .text-note,
   .ocr-facts,
+  .suggestions,
   .details-form {
     padding-inline: 20px;
   }
